@@ -1,3 +1,13 @@
+//touch-control
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+
+
+
+
+
 //board
 
 let blockSize = 25
@@ -37,7 +47,9 @@ window.onload = function () {
     placeFood();
     document.addEventListener("keydown", changeDirection);
     this.requestAnimationFrame(gameLoop)
-    // setInterval(update, 1000 / 10);
+
+    board.addEventListener("touchstart", handleTouchStart, { passive: false });
+    board.addEventListener("touchend", handleTouchEnd, { passive: false });
 
 
 }
@@ -49,7 +61,7 @@ function gameLoop(timeStamp) {
     if (!lastTime) lastTime = timeStamp
     const delta = timeStamp - lastTime
 
-    if (delta > 1000 / speed){
+    if (delta > 1000 / speed) {
         update()
         lastTime = timeStamp
     }
@@ -63,9 +75,9 @@ function update() {
     context.fillRect(0, 0, board.width, board.height)
 
     context.fillStyle = "red"
-context.beginPath()
-context.arc(foodX + blockSize/2, foodY + blockSize/2, blockSize/2, 0, Math.PI * 2)
-context.fill()
+    context.beginPath()
+    context.arc(foodX + blockSize / 2, foodY + blockSize / 2, blockSize / 2, 0, Math.PI * 2)
+    context.fill()
 
     if (snakeX == foodX && snakeY == foodY) {
         snakeBody.push([foodX, foodY])
@@ -136,6 +148,42 @@ function changeDirection(e) {
     }
 
 
+}
+
+function handleTouchStart(e) {
+    e.preventDefault();
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+}
+
+function handleTouchEnd(e) {
+    e.preventDefault();
+
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+
+    const diffX = touchEndX - touchStartX;
+    const diffY = touchEndY - touchStartY;
+
+    if (Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX > 0 && velocityX != -1) {
+            velocityX = 1;
+            velocityY = 0;
+        } else if (diffX < 0 && velocityX != 1) {
+            velocityX = -1;
+            velocityY = 0;
+        }
+    }
+
+    else {
+        if (diffY > 0 && velocityY != -1) {
+            velocityX = 0;
+            velocityY = 1;
+        } else if (diffY < 0 && velocityY != 1) {
+            velocityX = 0;
+            velocityY = -1;
+        }
+    }
 }
 
 function placeFood() {

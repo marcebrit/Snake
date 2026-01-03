@@ -49,6 +49,7 @@ window.onload = function () {
 
 }
 
+
 let lastTime = 0
 let speed = 12
 
@@ -73,10 +74,16 @@ function update() {
     context.beginPath()
     context.arc(foodX + blockSize / 2, foodY + blockSize / 2, blockSize / 2, 0, Math.PI * 2)
     context.fill()
+    let scoreCounter = document.getElementById("counter")
+
 
     if (snakeX == foodX && snakeY == foodY) {
         snakeBody.push([foodX, foodY])
         placeFood()
+        let score = Number(scoreCounter.textContent)
+        score++
+        scoreCounter.textContent = score
+
     }
 
     for (let i = snakeBody.length - 1; i > 0; i--)
